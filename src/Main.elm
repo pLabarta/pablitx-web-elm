@@ -44,6 +44,7 @@ type alias Model =
     , menuRotation : Float
     , muted : Bool
     , isMobile : Bool
+    , touchStartY : Maybe Float
     }
 
 
@@ -60,9 +61,18 @@ init flags =
       , menuRotation = initialMenuRotation isMobile
       , muted = True
       , isMobile = isMobile
+      , touchStartY = Nothing
       }
     , Cmd.map SpinMsg spinCmd
     )
+
+
+{-| A touch swipe shorter than this (px) is ignored -- otherwise a plain tap
+would register as a scroll step.
+-}
+swipeThreshold : Float
+swipeThreshold =
+    20
 
 
 {-| "About" is the last item in `menuItems`, sitting at the last fixed angle
@@ -85,6 +95,8 @@ type Msg
     | Scrolled Float
     | ToggleMuted
     | WindowResized Int Int
+    | TouchStarted Float
+    | TouchEnded Float
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -113,34 +125,69 @@ update msg model =
             ( model, Cmd.none )
 
         Scrolled deltaY ->
-            let
-                menuStepAngle =
-                    RadialMenu.stepAngleFor model.isMobile (List.length menuItems)
-
-                step =
-                    if deltaY > 0 then
-                        menuStepAngle
-
-                    else if deltaY < 0 then
-                        -menuStepAngle
-
-                    else
-                        0
-
-                playSoundCmd =
-                    if step == 0 || model.muted then
-                        Cmd.none
-
-                    else
-                        Sound.play Sound.click
-            in
-            ( { model | menuRotation = model.menuRotation + step }, playSoundCmd )
+            applyMenuStep deltaY model
 
         ToggleMuted ->
             ( { model | muted = not model.muted }, Cmd.none )
 
         WindowResized width _ ->
             ( { model | isMobile = width <= mobileBreakpoint }, Cmd.none )
+
+        TouchStarted y ->
+            ( { model | touchStartY = Just y }, Cmd.none )
+
+        TouchEnded endY ->
+            case model.touchStartY of
+                Nothing ->
+                    ( model, Cmd.none )
+
+                Just startY ->
+                    let
+                        {- A swipe up (finger moves up, endY < startY) should
+                           feel the same as scrolling down (positive deltaY),
+                           matching the wheel convention used by `Scrolled`.
+                        -}
+                        delta =
+                            startY - endY
+
+                        deltaY =
+                            if abs delta < swipeThreshold then
+                                0
+
+                            else
+                                delta
+                    in
+                    applyMenuStep deltaY { model | touchStartY = Nothing }
+
+
+{-| Rotate the nav by one step in the direction `deltaY` indicates (positive
+= forward/down, negative = backward/up, 0 = no-op), playing the click sound
+unless muted. Shared by wheel scrolling and touch swipes.
+-}
+applyMenuStep : Float -> Model -> ( Model, Cmd Msg )
+applyMenuStep deltaY model =
+    let
+        menuStepAngle =
+            RadialMenu.stepAngleFor model.isMobile (List.length menuItems)
+
+        step =
+            if deltaY > 0 then
+                menuStepAngle
+
+            else if deltaY < 0 then
+                -menuStepAngle
+
+            else
+                0
+
+        playSoundCmd =
+            if step == 0 || model.muted then
+                Cmd.none
+
+            else
+                Sound.play Sound.click
+    in
+    ( { model | menuRotation = model.menuRotation + step }, playSoundCmd )
 
 
 subscriptions : Model -> Sub Msg
@@ -165,9 +212,30 @@ wheelDeltaDecoder =
     Decode.map Scrolled (Decode.field "deltaY" Decode.float)
 
 
+touchClientYDecoder : String -> (Float -> Msg) -> Decode.Decoder Msg
+touchClientYDecoder touchListField toMsg =
+    Decode.map toMsg
+        (Decode.field touchListField (Decode.index 0 (Decode.field "clientY" Decode.float)))
+
+
+touchStartDecoder : Decode.Decoder Msg
+touchStartDecoder =
+    touchClientYDecoder "touches" TouchStarted
+
+
+touchEndDecoder : Decode.Decoder Msg
+touchEndDecoder =
+    touchClientYDecoder "changedTouches" TouchEnded
+
+
 view : Model -> Html Msg
 view model =
-    div [ class "app", Html.Events.on "wheel" wheelDeltaDecoder ]
+    div
+        [ class "app"
+        , Html.Events.on "wheel" wheelDeltaDecoder
+        , Html.Events.on "touchstart" touchStartDecoder
+        , Html.Events.on "touchend" touchEndDecoder
+        ]
         [ TriangleGraphic.view TriangleGraphic.Filled model.angle
         , div [ class "title" ] [ text "pablitx" ]
         , RadialMenu.view model.isMobile model.menuRotation menuItems
