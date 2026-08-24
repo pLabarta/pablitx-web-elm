@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>pablitx/about</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="about.css">
+    <script src="about-triangle.js"></script>
+</head>
+<body>
+    <div class="about-page">
+        <h1 class="about-title"><a class="about-title-link" href="index.html">pablitx</a>/about</h1>
+        <p class="about-text">
+            I'm a hacker, designer and educator from Buenos Aires, Argentina, working
+            at the intersection of code, sound and electronics. I build tools &
+            websites by day, and solder synths and blinking circuits by night.
+            Besides creating escape rooms & games with
+            <a class="about-inline-link" href="https://www.instagram.com/juego.luegoexisto/" target="_blank" rel="noopener">Juego, Luego Existo</a>,
+            currently researching MIDI sequencing hardware and radio
+            communication.
+        </p>
+        <div id="about-triangle"></div>
+    </div>
+    <div class="noise-overlay"></div>
+    <script>
+        Elm.AboutTriangle.init({ node: document.getElementById("about-triangle") });
+    </script>
+</body>
+</html>

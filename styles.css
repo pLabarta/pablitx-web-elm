@@ -1,0 +1,144 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #1c1c1c;
+    overflow: hidden;
+}
+
+.app {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+    height: 100vh;
+    transform: translateX(-10vw);
+}
+
+.triangle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+}
+
+.noise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image: url("noise.webp");
+    background-size: 384px 384px;
+    opacity: 0.8;
+    mix-blend-mode: overlay;
+}
+
+.radial-menu {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    width: 0;
+    height: 0;
+}
+
+.radial-menu-arm {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transition: transform 0.35s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.radial-menu-item {
+    position: absolute;
+    top: 0;
+    transform: translate(0, -50%);
+    transform-origin: left center;
+    text-align: left;
+    background: none;
+    border: none;
+    color: #585858;
+    font-family: "EB Garamond", serif;
+    font-size: 3.6rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.radial-menu-item--active {
+    color: #a0a0a0;
+}
+
+.radial-menu-tick {
+    position: absolute;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: 42px;
+    height: 3px;
+    background: #585858;
+}
+
+.mute-button {
+    position: fixed;
+    top: 10px;
+    right: calc(10px - 10vw);
+    z-index: 4;
+    background: none;
+    border: none;
+    width: 77px;
+    height: 77px;
+    color: #a0a0a0;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.title {
+    position: relative;
+    z-index: 1;
+    color: #a0a0a0;
+    font-family: "EB Garamond", serif;
+    font-size: 8rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 700px) {
+    .app {
+        transform: none;
+    }
+
+    .mute-button {
+        right: 10px;
+    }
+
+    .triangle {
+        top: 50%;
+        left: 50%;
+        width: 150vmin;
+        height: 150vmin;
+        transform: translate(-50%, -50%);
+    }
+
+    .radial-menu-tick {
+        left: 22vmax !important;
+        width: 21px;
+    }
+
+    .radial-menu-item {
+        left: 29.34vmax !important;
+        text-align: center;
+        transform-origin: center;
+        color: #3a3a3a;
+    }
+
+    .radial-menu-item--active {
+        color: #a0a0a0;
+    }
+}

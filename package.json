@@ -1,0 +1,22 @@
+{
+  "name": "pablitx-web-elm",
+  "version": "1.0.0",
+  "description": "",
+  "main": "elm.js",
+  "scripts": {
+    "dev": "elm-live src/Main.elm --open -- --output=elm.js",
+    "build": "elm make src/Main.elm --optimize --output=elm.js && elm make src/AboutTriangle.elm --optimize --output=about-triangle.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "elm": "^0.19.2-0",
+    "elm-live": "^4.0.2"
+  },
+  "allowScripts": {
+    "elm@0.19.2-0": true
+  }
+}

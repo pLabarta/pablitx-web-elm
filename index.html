@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>pablitx</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="elm.js"></script>
+</head>
+<body>
+    <div id="app"></div>
+    <div class="noise-overlay"></div>
+    <script>
+        var app = Elm.Main.init({
+            node: document.getElementById("app"),
+            flags: { width: window.innerWidth }
+        });
+
+        var audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playNoiseClick(sound) {
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+
+            var sampleRate = audioCtx.sampleRate;
+            var length = Math.floor(sampleRate * sound.duration);
+
+            var buffer = audioCtx.createBuffer(1, length, sampleRate);
+            var data = buffer.getChannelData(0);
+            for (var i = 0; i < length; i++) {
+                var t = i / sampleRate;
+                var envelope = t < sound.attack
+                    ? t / sound.attack
+                    : Math.max(0, 1 - (t - sound.decayStart) / (sound.duration - sound.decayStart));
+                data[i] = (Math.random() * 2 - 1) * envelope * sound.volume;
+            }
+
+            var source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start();
+        }
+
+        app.ports.play.subscribe(playNoiseClick);
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #1c1c1c;
+    color: #a0a0a0;
+    font-family: "EB Garamond", serif;
+}
+
+.works-page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+}
+
+.works-title {
+    font-size: 3rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    margin: 0 0 3rem 0;
+}
+
+.works-title-link {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.works-title-link:visited {
+    color: inherit;
+}
+
+.works-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.works-list li {
+    margin-bottom: 2rem;
+    line-height: 1.5;
+}
+
+.works-item-link {
+    color: #a0a0a0;
+    text-decoration: none;
+    font-size: 2.6rem;
+    font-weight: 600;
+}
+
+.works-item-link:visited {
+    color: #a0a0a0;
+}
+
+.works-item-link:hover {
+    color: #f5f5f5;
+}
+
+.works-item-desc {
+    display: block;
+    color: #f5f5f5;
+    font-size: 1.1rem;
+}
+
+.works-item-meta {
+    display: block;
+    color: #f5f5f5;
+    font-size: 1rem;
+}
+
+.noise-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image: url("noise.webp");
+    background-size: 384px 384px;
+    opacity: 0.8;
+    mix-blend-mode: overlay;
+}
