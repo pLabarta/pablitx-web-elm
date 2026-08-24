@@ -138,6 +138,11 @@ html, body {
         color: #3a3a3a;
     }
 
+    .title {
+        font-size: 4rem;
+        transform: translateY(-15vh);
+    }
+
     .radial-menu-item--active {
         color: #a0a0a0;
     }

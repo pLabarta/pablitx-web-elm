@@ -5447,7 +5447,7 @@ var $author$project$Main$init = function (flags) {
 			isMobile: isMobile,
 			menuRotation: $author$project$Main$initialMenuRotation(isMobile),
 			muted: true,
-			touchStartY: $elm$core$Maybe$Nothing
+			touchStartX: $elm$core$Maybe$Nothing
 		},
 		A2($elm$core$Platform$Cmd$map, $author$project$Main$SpinMsg, spinCmd));
 };
@@ -6136,22 +6136,22 @@ var $author$project$Main$update = F2(
 						}),
 					$elm$core$Platform$Cmd$none);
 			case 'TouchStarted':
-				var y = msg.a;
+				var x = msg.a;
 				return _Utils_Tuple2(
 					_Utils_update(
 						model,
 						{
-							touchStartY: $elm$core$Maybe$Just(y)
+							touchStartX: $elm$core$Maybe$Just(x)
 						}),
 					$elm$core$Platform$Cmd$none);
 			default:
-				var endY = msg.a;
-				var _v2 = model.touchStartY;
+				var endX = msg.a;
+				var _v2 = model.touchStartX;
 				if (_v2.$ === 'Nothing') {
 					return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 				} else {
-					var startY = _v2.a;
-					var delta = startY - endY;
+					var startX = _v2.a;
+					var delta = startX - endX;
 					var deltaY = (_Utils_cmp(
 						$elm$core$Basics$abs(delta),
 						$author$project$Main$swipeThreshold) < 0) ? 0 : delta;
@@ -6160,7 +6160,7 @@ var $author$project$Main$update = F2(
 						deltaY,
 						_Utils_update(
 							model,
-							{touchStartY: $elm$core$Maybe$Nothing}));
+							{touchStartX: $elm$core$Maybe$Nothing}));
 				}
 		}
 	});
@@ -6294,7 +6294,7 @@ var $author$project$Main$TouchEnded = function (a) {
 };
 var $elm$json$Json$Decode$float = _Json_decodeFloat;
 var $elm$json$Json$Decode$index = _Json_decodeIndex;
-var $author$project$Main$touchClientYDecoder = F2(
+var $author$project$Main$touchClientXDecoder = F2(
 	function (touchListField, toMsg) {
 		return A2(
 			$elm$json$Json$Decode$map,
@@ -6305,13 +6305,13 @@ var $author$project$Main$touchClientYDecoder = F2(
 				A2(
 					$elm$json$Json$Decode$index,
 					0,
-					A2($elm$json$Json$Decode$field, 'clientY', $elm$json$Json$Decode$float))));
+					A2($elm$json$Json$Decode$field, 'clientX', $elm$json$Json$Decode$float))));
 	});
-var $author$project$Main$touchEndDecoder = A2($author$project$Main$touchClientYDecoder, 'changedTouches', $author$project$Main$TouchEnded);
+var $author$project$Main$touchEndDecoder = A2($author$project$Main$touchClientXDecoder, 'changedTouches', $author$project$Main$TouchEnded);
 var $author$project$Main$TouchStarted = function (a) {
 	return {$: 'TouchStarted', a: a};
 };
-var $author$project$Main$touchStartDecoder = A2($author$project$Main$touchClientYDecoder, 'touches', $author$project$Main$TouchStarted);
+var $author$project$Main$touchStartDecoder = A2($author$project$Main$touchClientXDecoder, 'touches', $author$project$Main$TouchStarted);
 var $author$project$RadialMenu$activeThresholdFor = F2(
 	function (isMobile, itemCount) {
 		return A2($author$project$RadialMenu$stepAngleFor, isMobile, itemCount) / 2;

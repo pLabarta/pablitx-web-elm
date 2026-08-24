@@ -44,7 +44,7 @@ type alias Model =
     , menuRotation : Float
     , muted : Bool
     , isMobile : Bool
-    , touchStartY : Maybe Float
+    , touchStartX : Maybe Float
     }
 
 
@@ -61,7 +61,7 @@ init flags =
       , menuRotation = initialMenuRotation isMobile
       , muted = True
       , isMobile = isMobile
-      , touchStartY = Nothing
+      , touchStartX = Nothing
       }
     , Cmd.map SpinMsg spinCmd
     )
@@ -133,22 +133,23 @@ update msg model =
         WindowResized width _ ->
             ( { model | isMobile = width <= mobileBreakpoint }, Cmd.none )
 
-        TouchStarted y ->
-            ( { model | touchStartY = Just y }, Cmd.none )
+        TouchStarted x ->
+            ( { model | touchStartX = Just x }, Cmd.none )
 
-        TouchEnded endY ->
-            case model.touchStartY of
+        TouchEnded endX ->
+            case model.touchStartX of
                 Nothing ->
                     ( model, Cmd.none )
 
-                Just startY ->
+                Just startX ->
                     let
-                        {- A swipe up (finger moves up, endY < startY) should
-                           feel the same as scrolling down (positive deltaY),
-                           matching the wheel convention used by `Scrolled`.
+                        {- A swipe left (finger moves left, endX < startX)
+                           should feel the same as scrolling down (positive
+                           deltaY), matching the wheel convention used by
+                           `Scrolled`.
                         -}
                         delta =
-                            startY - endY
+                            startX - endX
 
                         deltaY =
                             if abs delta < swipeThreshold then
@@ -157,7 +158,7 @@ update msg model =
                             else
                                 delta
                     in
-                    applyMenuStep deltaY { model | touchStartY = Nothing }
+                    applyMenuStep deltaY { model | touchStartX = Nothing }
 
 
 {-| Rotate the nav by one step in the direction `deltaY` indicates (positive
@@ -212,20 +213,20 @@ wheelDeltaDecoder =
     Decode.map Scrolled (Decode.field "deltaY" Decode.float)
 
 
-touchClientYDecoder : String -> (Float -> Msg) -> Decode.Decoder Msg
-touchClientYDecoder touchListField toMsg =
+touchClientXDecoder : String -> (Float -> Msg) -> Decode.Decoder Msg
+touchClientXDecoder touchListField toMsg =
     Decode.map toMsg
-        (Decode.field touchListField (Decode.index 0 (Decode.field "clientY" Decode.float)))
+        (Decode.field touchListField (Decode.index 0 (Decode.field "clientX" Decode.float)))
 
 
 touchStartDecoder : Decode.Decoder Msg
 touchStartDecoder =
-    touchClientYDecoder "touches" TouchStarted
+    touchClientXDecoder "touches" TouchStarted
 
 
 touchEndDecoder : Decode.Decoder Msg
 touchEndDecoder =
-    touchClientYDecoder "changedTouches" TouchEnded
+    touchClientXDecoder "changedTouches" TouchEnded
 
 
 view : Model -> Html Msg
